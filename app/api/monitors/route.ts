@@ -46,7 +46,7 @@ function validatePublicHttpUrl(input: string) {
   return parsed;
 }
 
-function databaseUnavailable() {
+function apiDisabled() {\n  return NextResponse.json(\n    { error: "The unauthenticated monitor API is disabled in production. Implement authentication before enabling public access." },\n    { status: 403 }\n  );\n}\n\nfunction databaseUnavailable() {
   return NextResponse.json(
     { error: "Database is not configured. Add MONGODB_URI to .env.local and restart the dev server." },
     { status: 503 }
