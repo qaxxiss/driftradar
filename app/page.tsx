@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowUpRight, Bell, Check,
@@ -10,17 +10,11 @@ import {
 } from "lucide-react";
 
 type Monitor = {
-  name: string; url: string; kind: "Website" | "API"; status: "Healthy" | "Changed" | "Paused";
+  name: string; url: string; kind: "Website" | "API"; status: "Pending" | "Healthy" | "Changed" | "Paused" | "Down";
   uptime: string; response: string; changes: number; initial: string;
 };
 
-const initialMonitors: Monitor[] = [
-  { name: "Linear", url: "linear.app", kind: "Website", status: "Healthy", uptime: "99.98%", response: "184 ms", changes: 2, initial: "L" },
-  { name: "Stripe API", url: "api.stripe.com/v1", kind: "API", status: "Healthy", uptime: "99.99%", response: "126 ms", changes: 0, initial: "S" },
-  { name: "Vercel Changelog", url: "vercel.com/changelog", kind: "Website", status: "Changed", uptime: "99.91%", response: "241 ms", changes: 4, initial: "V" },
-  { name: "GitHub Status", url: "githubstatus.com", kind: "Website", status: "Healthy", uptime: "100%", response: "98 ms", changes: 1, initial: "G" },
-  { name: "OpenAI Models", url: "api.openai.com/v1/models", kind: "API", status: "Paused", uptime: "99.76%", response: "—", changes: 3, initial: "O" },
-];
+const initialMonitors: Monitor[] = [];
 
 const navGroups = [
   { label: "WORKSPACE", items: [
@@ -59,7 +53,9 @@ function TrendChart() {
 }
 
 export default function Home() {
-  const [monitors, setMonitors] = useState(initialMonitors);
+  const [monitors, setMonitors] = useState<Monitor[]>(initialMonitors);
+  const [loadingMonitors, setLoadingMonitors] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [activeNav, setActiveNav] = useState("Overview");
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
@@ -68,6 +64,33 @@ export default function Home() {
   const [toast, setToast] = useState("");
   const [newUrl, setNewUrl] = useState("");
   const [newName, setNewName] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadMonitors() {
+      try {
+        const response = await fetch("/api/monitors", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load monitors.");
+        if (active) {
+          setMonitors(data.monitors.map((item: any) => {
+            const parsed = new URL(item.url);
+            return { name: item.name, url: parsed.host + parsed.pathname, kind: item.kind,
+              status: item.status, uptime: "—",
+              response: item.lastResponseMs == null ? "Pending" : `${item.lastResponseMs} ms`,
+              changes: item.changes, initial: item.name.charAt(0).toUpperCase() } satisfies Monitor;
+          }));
+          setLoadError("");
+        }
+      } catch (error) {
+        if (active) setLoadError(error instanceof Error ? error.message : "Could not load monitors.");
+      } finally {
+        if (active) setLoadingMonitors(false);
+      }
+    }
+    loadMonitors();
+    return () => { active = false; };
+  }, []);
 
   const visibleMonitors = useMemo(() => monitors.filter(m => {
     const matchesFilter = filter === "All" || (filter === "Websites" ? m.kind === "Website" : m.kind === "API");
@@ -80,21 +103,26 @@ export default function Home() {
     window.setTimeout(() => setToast(""), 2800);
   }
 
-  function addMonitor(e: FormEvent<HTMLFormElement>) {
+  async function addMonitor(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!newUrl.trim()) return;
-    let parsed: URL;
-    try { parsed = new URL(newUrl.startsWith("http") ? newUrl : `https://${newUrl}`); }
-    catch { notify("Enter a valid website URL."); return; }
-    const host = parsed.hostname.replace(/^www\./, "");
-    const monitor: Monitor = {
-      name: newName.trim() || host, url: host + parsed.pathname, kind: "Website",
-      status: "Healthy", uptime: "—", response: "Pending", changes: 0,
-      initial: (newName.trim() || host).charAt(0).toUpperCase()
-    };
-    setMonitors(current => [monitor, ...current]);
-    setNewUrl(""); setNewName(""); setModalOpen(false);
-    notify("Monitor added to your workspace.");
+    try {
+      const response = await fetch("/api/monitors", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: newUrl.trim(), name: newName.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not create monitor.");
+      const parsed = new URL(data.monitor.url);
+      const item: Monitor = { name: data.monitor.name, url: parsed.host + parsed.pathname,
+        kind: data.monitor.kind, status: data.monitor.status, uptime: "—", response: "Pending",
+        changes: 0, initial: data.monitor.name.charAt(0).toUpperCase() };
+      setMonitors(current => [item, ...current]);
+      setNewUrl(""); setNewName(""); setModalOpen(false);
+      notify("Monitor saved to MongoDB.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Could not create monitor.");
+    }
   }
 
   return <div className="app-shell">
@@ -140,23 +168,19 @@ export default function Home() {
 
         <section className="stats-grid">
           <div className="stat-card"><div className="stat-head"><span>Active monitors</span><span className="stat-icon"><Globe2 size={14}/></span></div><div className="stat-value">{monitors.filter(m=>m.status!=="Paused").length}<span style={{fontSize:13,color:"#a1aaa2",fontWeight:400}}> / 5</span></div><div className="stat-foot"><span className="up">+1</span> from last week</div></div>
-          <div className="stat-card"><div className="stat-head"><span>Average uptime</span><span className="stat-icon"><ShieldCheck size={14}/></span></div><div className="stat-value">99.96<span style={{fontSize:14}}>%</span></div><div className="stat-foot"><ArrowUpRight size={11} className="up"/> 0.04% this month</div></div>
+          <div className="stat-card"><div className="stat-head"><span>Average uptime</span><span className="stat-icon"><ShieldCheck size={14}/></span></div><div className="stat-value">—</div><div className="stat-foot">No check data yet</div></div>
           <div className="stat-card"><div className="stat-head"><span>Changes detected</span><span className="stat-icon"><Activity size={14}/></span></div><div className="stat-value">{monitors.reduce((sum,m)=>sum+m.changes,0)}</div><div className="stat-foot">Across all monitored URLs</div></div>
-          <div className="stat-card"><div className="stat-head"><span>Avg. response time</span><span className="stat-icon"><Zap size={14}/></span></div><div className="stat-value">162<span style={{fontSize:14}}> ms</span></div><div className="stat-foot"><ArrowDownRight size={11} className="up"/> 12 ms faster this week</div></div>
+          <div className="stat-card"><div className="stat-head"><span>Avg. response time</span><span className="stat-icon"><Zap size={14}/></span></div><div className="stat-value">—</div><div className="stat-foot">Checks are not running yet</div></div>
         </section>
 
         <section className="content-grid">
           <div className="panel">
             <div className="panel-header"><div><div className="panel-title">Monitoring activity</div><div className="panel-caption">Availability and response time over the last 7 days</div></div><button className="period-select" onClick={()=>notify("Showing the last 7 days.")}>Last 7 days <ChevronDown size={11} style={{display:"inline",verticalAlign:"middle",marginLeft:5}}/></button></div>
-            <TrendChart/>
+            <div className="empty-state" style={{minHeight:170,display:"grid",placeItems:"center"}}>Historical check data will appear here after the monitoring worker is connected.</div>
           </div>
           <div className="panel">
             <div className="panel-header"><div><div className="panel-title">Recent activity</div><div className="panel-caption">The latest updates from your monitors</div></div><button className="row-menu" aria-label="More activity options" onClick={()=>notify("Activity options are coming soon.")}><MoreHorizontal size={17}/></button></div>
-            <div className="activity-list">
-              <div className="activity-row"><div className="activity-mark warn"><Activity size={13}/></div><div className="activity-main"><div className="activity-title">Content change detected</div><div className="activity-detail">vercel.com/changelog · 3 elements updated</div></div><div className="activity-time">18m ago</div></div>
-              <div className="activity-row"><div className="activity-mark"><Check size={13}/></div><div className="activity-main"><div className="activity-title">Check completed</div><div className="activity-detail">api.stripe.com · 126 ms response</div></div><div className="activity-time">32m ago</div></div>
-              <div className="activity-row"><div className="activity-mark"><ShieldCheck size={13}/></div><div className="activity-main"><div className="activity-title">All systems operational</div><div className="activity-detail">4 monitors passed their latest check</div></div><div className="activity-time">1h ago</div></div>
-            </div>
+            <div className="activity-list"><div className="empty-state" style={{minHeight:145,display:"grid",placeItems:"center"}}>No check events yet. Monitors are saved, but scheduled checks are not enabled.</div></div>>
           </div>
         </section>
 
@@ -169,7 +193,7 @@ export default function Home() {
           <div className="table-scroll"><table>
             <thead><tr><th>Monitor</th><th>Type</th><th>Status</th><th>Uptime (30d)</th><th>Response</th><th>Changes</th><th></th></tr></thead>
             <tbody>{visibleMonitors.map((m,i)=><tr key={m.url}><td><div className="site-cell"><div className="site-favicon">{m.initial}</div><div><div className="site-name">{m.name}</div><div className="site-url">{m.url}</div></div></div></td><td>{m.kind}</td><td><Status value={m.status}/></td><td>{m.uptime}</td><td>{m.response}</td><td><span className="change-count">{m.changes}</span></td><td><button className="row-menu" aria-label={`Options for ${m.name}`} onClick={()=>notify(`Monitor options for ${m.name} are coming soon.`)}><MoreHorizontal size={16}/></button></td></tr>)}
-            {visibleMonitors.length===0 && <tr><td colSpan={7}><div className="empty-state">No monitors match your search.</div></td></tr>}</tbody>
+            {visibleMonitors.length===0 && <tr><td colSpan={7}><div className="empty-state">{loadingMonitors ? "Loading monitors…" : loadError ? loadError : "No monitors yet. Add a URL to get started."}</div></td></tr>}</tbody>
           </table></div>
           <div className="table-footer"><span>Showing {visibleMonitors.length} of {monitors.length} monitors</span><span>Checks every 5 minutes <Clock3 size={11} style={{display:"inline",verticalAlign:"middle",marginLeft:4}}/></span></div>
         </section>
