@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  Activity, AlertCircle, ArrowDownRight, ArrowUpRight, Bell, Check,
-  ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, ExternalLink,
+  Activity, AlertCircle, Bell, Check, ChevronDown, CircleHelp, Clock3,
   Globe2, LayoutDashboard, Menu, MoreHorizontal, Plus, Search, Settings2,
   ShieldCheck, SlidersHorizontal, X, Zap
 } from "lucide-react";
@@ -19,7 +18,7 @@ const initialMonitors: Monitor[] = [];
 const navGroups = [
   { label: "WORKSPACE", items: [
     { name: "Overview", icon: LayoutDashboard },
-    { name: "Monitors", icon: Globe2, count: "5" },
+    { name: "Monitors", icon: Globe2 },
     { name: "Change history", icon: Activity },
     { name: "Incidents", icon: AlertCircle, count: "1" },
   ]},
@@ -35,21 +34,6 @@ function Brand() {
 
 function Status({ value }: { value: Monitor["status"] }) {
   return <span className={`status ${value.toLowerCase()}`}>{value}</span>;
-}
-
-function TrendChart() {
-  const points = "0,91 38,85 76,87 114,69 152,76 190,61 228,67 266,45 304,53 342,40 380,46 418,27 456,33 494,20";
-  const second = "0,105 38,101 76,105 114,98 152,100 190,91 228,96 266,87 304,92 342,83 380,89 418,80 456,84 494,76";
-  return <div className="chart-wrap">
-    <div className="chart-legend"><span><i className="legend-dot"/>Successful checks</span><span><i className="legend-dot orange"/>Response time</span></div>
-    <svg className="chart-svg" viewBox="0 0 510 145" role="img" aria-label="Successful checks and response time trend over the last seven days">
-      {[18,48,78,108].map(y=><line key={y} x1="0" y1={y} x2="500" y2={y} className="chart-grid-line"/>)}
-      <polyline points={points} fill="none" stroke="#507b5d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-      <polyline points={second} fill="none" stroke="#c58a5d" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 4"/>
-      {[["Mon",0],["Tue",82],["Wed",164],["Thu",246],["Fri",328],["Sat",410],["Sun",492]].map(([label,x])=><text key={label} x={Number(x)} y="137" className="chart-label">{label}</text>)}
-      <circle cx="418" cy="27" r="3.5" fill="#507b5d" stroke="white" strokeWidth="2"/>
-    </svg>
-  </div>;
 }
 
 export default function Home() {
@@ -139,9 +123,9 @@ export default function Home() {
       </div>)}
       <div className="sidebar-bottom">
         <div className="plan-card">
-          <div className="plan-top"><span>Starter plan</span><span style={{color:"#829087",fontWeight:500}}>2 / 5</span></div>
+          <div className="plan-top"><span>Local workspace</span><span style={{color:"#829087",fontWeight:500}}>{monitors.length} / 5</span></div>
           <div className="plan-track"><div className="plan-fill"/></div>
-          <div className="plan-note">3 monitor slots remaining</div>
+          <div className="plan-note">{Math.max(0, 5 - monitors.length)} monitor slots remaining in this prototype</div>
         </div>
         <div className="profile"><div className="avatar">GT</div><div><div className="profile-name">Gaurav Thakur</div><div className="profile-email">Personal workspace</div></div><MoreHorizontal size={17} color="#89948b" style={{marginLeft:"auto"}}/></div>
       </div>
@@ -162,7 +146,7 @@ export default function Home() {
 
       <div className="workspace">
         <div className="page-heading">
-          <div><div className="eyebrow">Friday, December 18, 2026</div><h1>{activeNav === "Overview" ? "Good afternoon, Gaurav." : activeNav}</h1><p className="heading-sub">{activeNav === "Overview" ? "Here’s what’s happening across your monitored properties." : `A clear view of your ${activeNav.toLowerCase()} activity.`}</p></div>
+          <div><div className="eyebrow">Workspace overview</div><h1>{activeNav === "Overview" ? "Good afternoon, Gaurav." : activeNav}</h1><p className="heading-sub">{activeNav === "Overview" ? "Here’s what’s happening across your monitored properties." : `A clear view of your ${activeNav.toLowerCase()} activity.`}</p></div>
           <button className="primary-button" onClick={()=>setModalOpen(true)}><Plus size={15}/> Add monitor</button>
         </div>
 
