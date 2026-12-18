@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowUpRight, Bell, Check,
   ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, ExternalLink,
@@ -79,7 +80,7 @@ export default function Home() {
     window.setTimeout(() => setToast(""), 2800);
   }
 
-  function addMonitor(e: React.FormEvent<HTMLFormElement>) {
+  function addMonitor(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!newUrl.trim()) return;
     let parsed: URL;
