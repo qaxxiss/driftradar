@@ -16,7 +16,7 @@ const createMonitorSchema = z.object({
 function validatePublicHttpUrl(input: string) {
   let parsed: URL;
   try {
-    parsed = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+    parsed = new URL(/^https?:\\/\\//i.test(input) ? input : `https://${input}`);
   } catch {
     return null;
   }
@@ -24,7 +24,7 @@ function validatePublicHttpUrl(input: string) {
   if (!["http:", "https:"].includes(parsed.protocol)) return null;
   if (parsed.username || parsed.password) return null;
 
-  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const hostname = parsed.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
   if (
     !hostname ||
     hostname === "localhost" ||
@@ -46,14 +46,27 @@ function validatePublicHttpUrl(input: string) {
   return parsed;
 }
 
-function apiDisabled() {\n  return NextResponse.json(\n    { error: "The unauthenticated monitor API is disabled in production. Implement authentication before enabling public access." },\n    { status: 403 }\n  );\n}\n\nfunction databaseUnavailable() {
+function apiDisabled() {
+  return NextResponse.json(
+    { error: "The unauthenticated monitor API is disabled in production. Implement authentication before enabling public access." },
+    { status: 403 }
+  );
+}
+
+function databaseUnavailable() {
   return NextResponse.json(
     { error: "Database is not configured. Add MONGODB_URI to .env.local and restart the dev server." },
     { status: 503 }
   );
 }
 
+function isProductionApiDisabled() {
+  return process.env.NODE_ENV === "production" &&
+    process.env.DRIFTRADAR_ENABLE_UNAUTHENTICATED_API !== "true";
+}
+
 export async function GET() {
+  if (isProductionApiDisabled()) return apiDisabled();
   if (!process.env.MONGODB_URI) return databaseUnavailable();
 
   try {
@@ -85,6 +98,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (isProductionApiDisabled()) return apiDisabled();
   if (!process.env.MONGODB_URI) return databaseUnavailable();
 
   try {
@@ -104,7 +118,7 @@ export async function POST(request: Request) {
     await connectToDatabase();
     const hostname = parsed.hostname.toLowerCase();
     const kind = parsed.pathname.startsWith("/api/") || hostname.startsWith("api.") ? "API" : "Website";
-    const name = body.data.name || hostname.replace(/^www\./, "");
+    const name = body.data.name || hostname.replace(/^www\\./, "");
 
     const monitor = await Monitor.create({
       name,
