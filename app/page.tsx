@@ -164,7 +164,7 @@ export default function Home() {
           </div>
           <div className="panel">
             <div className="panel-header"><div><div className="panel-title">Recent activity</div><div className="panel-caption">The latest updates from your monitors</div></div><button className="row-menu" aria-label="More activity options" onClick={()=>notify("Activity options are coming soon.")}><MoreHorizontal size={17}/></button></div>
-            <div className="activity-list"><div className="empty-state" style={{minHeight:145,display:"grid",placeItems:"center"}}>No check events yet. Monitors are saved, but scheduled checks are not enabled.</div></div>>
+            <div className="activity-list"><div className="empty-state" style={{minHeight:145,display:"grid",placeItems:"center"}}>No check events yet. Monitors are saved, but scheduled checks are not enabled.</div></div>
           </div>
         </section>
 
