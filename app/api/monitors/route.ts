@@ -16,7 +16,7 @@ const createMonitorSchema = z.object({
 function validatePublicHttpUrl(input: string) {
   let parsed: URL;
   try {
-    parsed = new URL(/^https?:\/\//i.test(input) ? input : \`https://\${input}\`);
+    parsed = new URL(/^https?:\\/\\//i.test(input) ? input : "https://" + input);
   } catch {
     return null;
   }
