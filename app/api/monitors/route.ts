@@ -16,7 +16,7 @@ const createMonitorSchema = z.object({
 function validatePublicHttpUrl(input: string) {
   let parsed: URL;
   try {
-    parsed = new URL(/^https?:\\/\\//i.test(input) ? input : `https://${input}`);
+    parsed = new URL(/^https?:\/\//i.test(input) ? input : \`https://\${input}\`);
   } catch {
     return null;
   }
@@ -24,7 +24,7 @@ function validatePublicHttpUrl(input: string) {
   if (!["http:", "https:"].includes(parsed.protocol)) return null;
   if (parsed.username || parsed.password) return null;
 
-  const hostname = parsed.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (
     !hostname ||
     hostname === "localhost" ||
@@ -118,7 +118,7 @@ export async function POST(request: Request) {
     await connectToDatabase();
     const hostname = parsed.hostname.toLowerCase();
     const kind = parsed.pathname.startsWith("/api/") || hostname.startsWith("api.") ? "API" : "Website";
-    const name = body.data.name || hostname.replace(/^www\\./, "");
+    const name = body.data.name || hostname.replace(/^www\./, "");
 
     const monitor = await Monitor.create({
       name,
