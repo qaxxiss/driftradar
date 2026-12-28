@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  Activity, AlertCircle, Bell, Check, ChevronDown, CircleHelp, Clock3,
+  Activity, AlertCircle, Bell, Check, ChevronDown, CircleHelp, Clock3, Pause, Play,
   Globe2, LayoutDashboard, Menu, MoreHorizontal, Plus, Search, Settings2,
   ShieldCheck, SlidersHorizontal, X, Zap
 } from "lucide-react";
 
 type Monitor = {
   name: string; url: string; kind: "Website" | "API"; status: "Pending" | "Healthy" | "Changed" | "Paused" | "Down";
-  uptime: string; response: string; changes: number; initial: string;
+  uptime: string; response: string; changes: number; initial: string; intervalSeconds: number;
 };
 
 const initialMonitors: Monitor[] = [];
@@ -175,9 +175,9 @@ export default function Home() {
             <div className="table-actions"><label className="search-box"><Search size={13}/><input aria-label="Search monitors" placeholder="Search monitors..." value={query} onChange={e=>setQuery(e.target.value)}/></label><button className="secondary-button" onClick={()=>setModalOpen(true)}><Plus size={13}/> Add</button></div>
           </div>
           <div className="table-scroll"><table>
-            <thead><tr><th>Monitor</th><th>Type</th><th>Status</th><th>Uptime (30d)</th><th>Response</th><th>Changes</th><th></th></tr></thead>
-            <tbody>{visibleMonitors.map((m,i)=><tr key={m.url}><td><div className="site-cell"><div className="site-favicon">{m.initial}</div><div><div className="site-name">{m.name}</div><div className="site-url">{m.url}</div></div></div></td><td>{m.kind}</td><td><Status value={m.status}/></td><td>{m.uptime}</td><td>{m.response}</td><td><span className="change-count">{m.changes}</span></td><td><button className="row-menu" aria-label={`Options for ${m.name}`} onClick={()=>notify(`Monitor options for ${m.name} are coming soon.`)}><MoreHorizontal size={16}/></button></td></tr>)}
-            {visibleMonitors.length===0 && <tr><td colSpan={7}><div className="empty-state">{loadingMonitors ? "Loading monitors…" : loadError ? loadError : "No monitors yet. Add a URL to get started."}</div></td></tr>}</tbody>
+            <thead><tr><th>Monitor</th><th>Type</th><th>Status</th><th>Uptime (30d)</th><th>Response</th><th>Changes</th><th>Interval</th><th>Control</th></tr></thead>
+            <tbody>{visibleMonitors.map((m,i)=><tr key={m.url}><td><div className="site-cell"><div className="site-favicon">{m.initial}</div><div><div className="site-name">{m.name}</div><div className="site-url">{m.url}</div></div></div></td><td>{m.kind}</td><td><Status value={m.status}/></td><td>{m.uptime}</td><td>{m.response}</td><td><span className="change-count">{m.changes}</span></td><td><select className="interval-select" aria-label={`Check interval for ${m.name}`} value={m.intervalSeconds} onChange={e=>updateMonitor(m.id,{intervalSeconds:Number(e.target.value)})}><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={3600}>1 hour</option></select></td><td><button className="control-button" aria-label={m.status === "Paused" ? `Resume ${m.name}` : `Pause ${m.name}`} title={m.status === "Paused" ? "Resume monitor" : "Pause monitor"} onClick={()=>updateMonitor(m.id,{status:m.status === "Paused" ? "Pending" : "Paused"})}>{m.status === "Paused" ? <Play size={13}/> : <Pause size={13}/>}</button></td></tr>)}
+            {visibleMonitors.length===0 && <tr><td colSpan={8}><div className="empty-state">{loadingMonitors ? "Loading monitors…" : loadError ? loadError : "No monitors yet. Add a URL to get started."}</div></td></tr>}</tbody>
           </table></div>
           <div className="table-footer"><span>Showing {visibleMonitors.length} of {monitors.length} monitors</span><span>Monitoring engine · Not connected</span></div>
         </section>
