@@ -261,3 +261,31 @@ tbody tr:hover { background: #142338; }
   .sidebar { background: #0d1725; }
   .table-scroll table { min-width: 690px; }
 }
+
+
+/* Monitor controls */
+.interval-select {
+  max-width: 118px;
+  height: 29px;
+  padding: 0 7px;
+  border: 1px solid #2a3a50;
+  border-radius: 6px;
+  background: #111e2f;
+  color: #c0ccda;
+  font-size: 10px;
+}
+.control-button {
+  width: 29px;
+  height: 29px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #2a3a50;
+  border-radius: 6px;
+  background: #14243a;
+  color: #a9ccff;
+}
+.control-button:hover { background: #1b3554; border-color: #426b9a; }
+.control-button:focus-visible, .interval-select:focus-visible {
+  outline: 2px solid #7eb5ff;
+  outline-offset: 2px;
+}
