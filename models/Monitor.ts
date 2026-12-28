@@ -11,6 +11,7 @@ const MonitorSchema = new Schema(
     lastCheckedAt: { type: Date, default: null },
     lastResponseMs: { type: Number, default: null },
     lastStatusCode: { type: Number, default: null },
+    lastContentHash: { type: String, default: null },
     changeCount: { type: Number, min: 0, default: 0 },
     workspaceKey: { type: String, required: true, index: true, default: "local-default" },
   },
