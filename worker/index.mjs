@@ -286,6 +286,14 @@ async function processDueMonitors() {
 async function main() {
   await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
   console.log("DriftRadar monitoring worker connected to MongoDB.");
+  if (process.argv.includes("--once")) {
+    try {
+      await processDueMonitors();
+    } finally {
+      await mongoose.disconnect();
+    }
+    return;
+  }
   let stopping = false;
   const stop = async () => {
     if (stopping) return;
