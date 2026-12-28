@@ -7,7 +7,7 @@ const MonitorSchema = new Schema(
     hostname: { type: String, required: true, index: true },
     kind: { type: String, enum: ["Website", "API"], required: true },
     status: { type: String, enum: ["Pending", "Healthy", "Changed", "Paused", "Down"], default: "Pending" },
-    intervalSeconds: { type: Number, min: 60, max: 86400, default: 300 },
+    intervalSeconds: { type: Number, min: 300, max: 86400, default: 300 },
     lastCheckedAt: { type: Date, default: null },
     lastResponseMs: { type: Number, default: null },
     lastStatusCode: { type: Number, default: null },
