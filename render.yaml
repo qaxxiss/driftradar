@@ -1,0 +1,15 @@
+services:
+  - type: worker
+    name: driftradar-monitor-worker
+    runtime: node
+    region: singapore
+    plan: starter
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm run worker
+    autoDeploy: true
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: DRIFTRADAR_WORKER_BATCH_SIZE
+        value: "20"
