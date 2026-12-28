@@ -161,3 +161,103 @@ tbody tr:hover { background: #fcfdfb; }
   .page-heading .primary-button { width: 100%; justify-content: center; }
   .table-scroll table { min-width: 690px; }
 }
+
+
+/* SIGNAL OPERATIONS THEME — dark graphite, precise blue accents */
+:root {
+  color-scheme: dark;
+  --paper: #0a111d;
+  --surface: #111c2b;
+  --ink: #e8eef7;
+  --muted: #a0aec0;
+  --line: #26364a;
+  --green: #70a5ff;
+  --green-soft: #172b45;
+  --orange: #e3a36f;
+}
+html, body { background: #0a111d; color: #e8eef7; }
+.sidebar { background: #0d1725; border-color: #25354a; }
+.brand-mark { background: #2f70c9; color: #fff; border-radius: 8px; }
+.brand-name { color: #f0f5fc; letter-spacing: -.7px; }
+.brand-tag, .nav-label { color: #8395ab; }
+.nav-item { color: #a4b2c5; }
+.nav-item:hover { background: #17263a; color: #f0f5fc; }
+.nav-item.active { background: #172f4d; color: #8dbaff; }
+.nav-count { color: #91a1b6; }
+.plan-card { background: #111e2f; border-color: #2a3a50; }
+.plan-top { color: #e1eaf6; }
+.plan-top span:last-child { color: #a4b6cd !important; }
+.plan-track { background: #26364a; }
+.plan-fill { background: #4f91e8; }
+.plan-note, .profile-email { color: #91a2b8; }
+.profile { border-color: #25354a; }
+.profile-name { color: #e0e9f5; }
+.avatar { background: #1b3554; color: #a9ccff; }
+.topbar { background: #0d1725; border-color: #25354a; }
+.breadcrumb { color: #91a2b8; }
+.breadcrumb strong { color: #e0e9f5; }
+.icon-button { background: #111e2f; border-color: #2a3a50; color: #a9b8ca; }
+.icon-button:hover { background: #1a2b41; color: #f2f6fc; }
+.workspace { color: #e8eef7; }
+.eyebrow { color: #83aee6; }
+h1 { color: #f0f5fc; letter-spacing: -1.15px; }
+.heading-sub { color: #a2b0c2; }
+.primary-button { background: #3479d1; border-color: #4387df; color: #fff; box-shadow: none; }
+.primary-button:hover { background: #2868ba; }
+.secondary-button, .period-select { background: #111e2f; border-color: #2a3a50; color: #c0ccda; }
+.secondary-button:hover, .period-select:hover { background: #1a2b41; }
+.stat-card, .panel { background: #111c2b; border-color: #29394d; }
+.stat-head { color: #a5b3c5; }
+.stat-icon { background: #1a2d45; color: #8dbaff; }
+.stat-value { color: #f0f5fc; }
+.stat-foot { color: #9bacc0; }
+.stat-foot .up { color: #8dbaff; }
+.panel-header { border-color: #26364a; }
+.panel-title { color: #e6edf7; }
+.panel-caption { color: #98a9bd; }
+.period-select { color: #b8c6d7; }
+.chart-legend { color: #a4b3c6; }
+.legend-dot { background: #6da7f5; }
+.legend-dot.orange { background: #e3a36f; }
+.chart-grid-line { stroke: #29394d; }
+.chart-label { fill: #91a2b8; }
+.activity-row { border-color: #26364a; }
+.activity-title { color: #e0e9f5; }
+.activity-detail, .activity-time { color: #9aacc1; }
+.activity-mark { background: #1a304b; color: #91bdff; }
+.activity-mark.warn { background: #392a20; color: #f0b17c; }
+.tab { color: #a0b0c4; }
+.tab.active { background: #1a3555; color: #a9ccff; }
+.search-box { background: #0d1725; border-color: #2a3a50; color: #a2b3c8; }
+.search-box input { color: #e5edf7; }
+.search-box input::placeholder { color: #8294aa; }
+th { background: #0e1928; color: #9aacc1; border-color: #29394d; }
+td { color: #b6c4d5; border-color: #26364a; }
+tbody tr:hover { background: #142338; }
+.site-favicon { background: #172b43; border-color: #2b4059; color: #a9ccff; }
+.site-name { color: #e2ebf6; }
+.site-url { color: #93a5bb; }
+.status.healthy { color: #a6d0ff; background: #183452; }
+.status.changed { color: #f0bd8e; background: #3b2c21; }
+.status.paused, .status.pending { color: #b0bdcd; background: #253447; }
+.status.down { color: #ffaaa5; background: #43292d; }
+.change-count { color: #c2d0df; }
+.row-menu { color: #a0b1c5; }
+.empty-state { color: #a3b2c4; }
+.table-footer { border-color: #26364a; color: #9aacc1; }
+.modal-backdrop { background: rgba(2, 8, 16, .76); }
+.modal { background: #111e2f; border-color: #30435b; box-shadow: 0 24px 70px rgba(0,0,0,.42); }
+.modal-title { color: #f0f5fc; }
+.modal-sub, .field-help { color: #9aacc1; }
+.field-label { color: #c5d1df; }
+.field-input { background: #0b1523; border-color: #34475f; color: #edf3fb; }
+.field-input::placeholder { color: #7f91a8; }
+.field-input:focus { border-color: #5794e3; box-shadow: 0 0 0 3px rgba(64,132,215,.18); }
+.toast { background: #183452; border: 1px solid #31577f; color: #eaf3ff; }
+.system-state { color: #e3b27f; font-weight: 600; }
+::selection { background: #2c527e; color: #fff; }
+:focus-visible { outline: 2px solid #7eb5ff; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .sidebar { background: #0d1725; }
+  .table-scroll table { min-width: 690px; }
+}
