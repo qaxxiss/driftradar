@@ -258,7 +258,7 @@ async function processDueMonitors() {
 
   for (const candidate of candidates) {
     const dueAt = candidate.lastCheckedAt
-      ? new Date(new Date(candidate.lastCheckedAt).getTime() + (candidate.intervalSeconds || 300) * 1000)
+      ? new Date(new Date(candidate.lastCheckedAt).getTime() + Math.max(300, candidate.intervalSeconds || 300) * 1000)
       : dueBefore;
     if (dueAt > now) continue;
 
