@@ -20,7 +20,7 @@ const navGroups = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "Monitors", icon: Globe2 },
     { name: "Change history", icon: Activity },
-    { name: "Incidents", icon: AlertCircle, count: "1" },
+    { name: "Incidents", icon: AlertCircle },
   ]},
   { label: "PREFERENCES", items: [
     { name: "Notifications", icon: Bell },
@@ -124,8 +124,8 @@ export default function Home() {
       <div className="sidebar-bottom">
         <div className="plan-card">
           <div className="plan-top"><span>Local workspace</span><span style={{color:"#829087",fontWeight:500}}>{monitors.length} / 5</span></div>
-          <div className="plan-track"><div className="plan-fill"/></div>
-          <div className="plan-note">{Math.max(0, 5 - monitors.length)} monitor slots remaining in this prototype</div>
+          <div className="plan-track"><div className="plan-fill" style={{width: `${Math.min(monitors.length / 5 * 100, 100)}%`}}/></div>
+          <div className="plan-note">Monitor capacity preview · prototype</div>
         </div>
         <div className="profile"><div className="avatar">GT</div><div><div className="profile-name">Gaurav Thakur</div><div className="profile-email">Personal workspace</div></div><MoreHorizontal size={17} color="#89948b" style={{marginLeft:"auto"}}/></div>
       </div>
@@ -146,12 +146,12 @@ export default function Home() {
 
       <div className="workspace">
         <div className="page-heading">
-          <div><div className="eyebrow">Workspace overview</div><h1>{activeNav === "Overview" ? "Good afternoon, Gaurav." : activeNav}</h1><p className="heading-sub">{activeNav === "Overview" ? "Here’s what’s happening across your monitored properties." : `A clear view of your ${activeNav.toLowerCase()} activity.`}</p></div>
+          <div><div className="eyebrow">SIGNAL / WORKSPACE OVERVIEW</div><h1>{activeNav === "Overview" ? "Your digital perimeter." : activeNav}</h1><p className="heading-sub">{activeNav === "Overview" ? "A live-ready command centre for the websites and APIs that matter." : `A clear view of your ${activeNav.toLowerCase()} activity.`}</p></div>
           <button className="primary-button" onClick={()=>setModalOpen(true)}><Plus size={15}/> Add monitor</button>
         </div>
 
         <section className="stats-grid">
-          <div className="stat-card"><div className="stat-head"><span>Active monitors</span><span className="stat-icon"><Globe2 size={14}/></span></div><div className="stat-value">{monitors.filter(m=>m.status!=="Paused").length}<span style={{fontSize:13,color:"#a1aaa2",fontWeight:400}}> / 5</span></div><div className="stat-foot"><span className="up">+1</span> from last week</div></div>
+          <div className="stat-card"><div className="stat-head"><span>Active monitors</span><span className="stat-icon"><Globe2 size={14}/></span></div><div className="stat-value">{monitors.filter(m=>m.status!=="Paused").length}<span style={{fontSize:13,color:"#a1aaa2",fontWeight:400}}> / 5</span></div><div className="stat-foot">Configured in this workspace</div></div>
           <div className="stat-card"><div className="stat-head"><span>Average uptime</span><span className="stat-icon"><ShieldCheck size={14}/></span></div><div className="stat-value">—</div><div className="stat-foot">No check data yet</div></div>
           <div className="stat-card"><div className="stat-head"><span>Changes detected</span><span className="stat-icon"><Activity size={14}/></span></div><div className="stat-value">{monitors.reduce((sum,m)=>sum+m.changes,0)}</div><div className="stat-foot">Across all monitored URLs</div></div>
           <div className="stat-card"><div className="stat-head"><span>Avg. response time</span><span className="stat-icon"><Zap size={14}/></span></div><div className="stat-value">—</div><div className="stat-foot">Checks are not running yet</div></div>
@@ -179,9 +179,9 @@ export default function Home() {
             <tbody>{visibleMonitors.map((m,i)=><tr key={m.url}><td><div className="site-cell"><div className="site-favicon">{m.initial}</div><div><div className="site-name">{m.name}</div><div className="site-url">{m.url}</div></div></div></td><td>{m.kind}</td><td><Status value={m.status}/></td><td>{m.uptime}</td><td>{m.response}</td><td><span className="change-count">{m.changes}</span></td><td><button className="row-menu" aria-label={`Options for ${m.name}`} onClick={()=>notify(`Monitor options for ${m.name} are coming soon.`)}><MoreHorizontal size={16}/></button></td></tr>)}
             {visibleMonitors.length===0 && <tr><td colSpan={7}><div className="empty-state">{loadingMonitors ? "Loading monitors…" : loadError ? loadError : "No monitors yet. Add a URL to get started."}</div></td></tr>}</tbody>
           </table></div>
-          <div className="table-footer"><span>Showing {visibleMonitors.length} of {monitors.length} monitors</span><span>Checks every 5 minutes <Clock3 size={11} style={{display:"inline",verticalAlign:"middle",marginLeft:4}}/></span></div>
+          <div className="table-footer"><span>Showing {visibleMonitors.length} of {monitors.length} monitors</span><span>Monitoring engine · Not connected</span></div>
         </section>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"17px 2px",color:"#a0a8a1",fontSize:10}}><span>DriftRadar · Built for a clearer signal.</span><span>System status <span style={{color:"#568061",fontWeight:600}}>● Operational</span></span></div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"17px 2px",color:"#a0a8a1",fontSize:10}}><span>DriftRadar · Built for a clearer signal.</span><span>System status <span className="system-state">Setup in progress</span></span></div>
       </div>
     </main>
 
