@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 type Monitor = {
-  name: string; url: string; kind: "Website" | "API"; status: "Pending" | "Healthy" | "Changed" | "Paused" | "Down";
+  id: string; name: string; url: string; kind: "Website" | "API"; status: "Pending" | "Healthy" | "Changed" | "Paused" | "Down";
   uptime: string; response: string; changes: number; initial: string; intervalSeconds: number;
 };
 
@@ -59,10 +59,10 @@ export default function Home() {
         if (active) {
           setMonitors(data.monitors.map((item: any) => {
             const parsed = new URL(item.url);
-            return { name: item.name, url: parsed.host + parsed.pathname, kind: item.kind,
+            return { id: item.id, name: item.name, url: parsed.host + parsed.pathname, kind: item.kind,
               status: item.status, uptime: "—",
               response: item.lastResponseMs == null ? "Pending" : `${item.lastResponseMs} ms`,
-              changes: item.changes, initial: item.name.charAt(0).toUpperCase() } satisfies Monitor;
+              changes: item.changes, initial: item.name.charAt(0).toUpperCase(), intervalSeconds: item.intervalSeconds ?? 300 } satisfies Monitor;
           }));
           setLoadError("");
         }
@@ -98,14 +98,32 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not create monitor.");
       const parsed = new URL(data.monitor.url);
-      const item: Monitor = { name: data.monitor.name, url: parsed.host + parsed.pathname,
+      const item: Monitor = { id: data.monitor.id, name: data.monitor.name, url: parsed.host + parsed.pathname,
         kind: data.monitor.kind, status: data.monitor.status, uptime: "—", response: "Pending",
-        changes: 0, initial: data.monitor.name.charAt(0).toUpperCase() };
+        changes: 0, initial: data.monitor.name.charAt(0).toUpperCase(), intervalSeconds: data.monitor.intervalSeconds ?? 300 };
       setMonitors(current => [item, ...current]);
       setNewUrl(""); setNewName(""); setModalOpen(false);
       notify("Monitor saved to MongoDB.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Could not create monitor.");
+    }
+  }
+
+  async function updateMonitor(id: string, update: { status?: "Pending" | "Paused"; intervalSeconds?: number }) {
+    try {
+      const response = await fetch(`/api/monitors/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(update),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not update monitor.");
+      setMonitors(current => current.map(m => m.id === id ? {
+        ...m, status: data.monitor.status, intervalSeconds: data.monitor.intervalSeconds,
+      } : m));
+      notify(update.status ? (update.status === "Paused" ? "Monitor paused." : "Monitor resumed.") : "Check interval updated.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Could not update monitor.");
     }
   }
 
