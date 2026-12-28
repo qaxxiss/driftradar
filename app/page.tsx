@@ -117,7 +117,7 @@ export default function Home() {
         <div className="nav-list">{group.items.map(item => {
           const Icon = item.icon;
           return <button key={item.name} className={`nav-item ${activeNav === item.name ? "active" : ""}`} onClick={() => {setActiveNav(item.name); setMobileNav(false);}}>
-            <Icon size={16} strokeWidth={1.8}/><span>{item.name}</span>{item.count && <span className="nav-count">{item.count}</span>}
+            <Icon size={16} strokeWidth={1.8}/><span>{item.name}</span>
           </button>;
         })}</div>
       </div>)}
