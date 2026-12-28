@@ -203,8 +203,8 @@ async function performCheck(monitor) {
     error,
   });
 
-  await Monitor.updateOne(
-    { _id: monitor._id },
+  const monitorUpdate = await Monitor.updateOne(
+    { _id: monitor._id, status: { $ne: "Paused" } },
     {
       $set: {
         lastCheckedAt: checkedAt,
@@ -216,6 +216,8 @@ async function performCheck(monitor) {
       ...(changed ? { $inc: { changeCount: 1 } } : {}),
     }
   );
+
+  if (monitorUpdate.matchedCount === 0) return;
 
   if (!success) {
     await Incident.updateOne(
@@ -252,7 +254,7 @@ async function processDueMonitors() {
     $or: [
       { lastCheckedAt: null },
       { lastCheckedAt: { $exists: false } },
-      { $expr: { $lte: ["$lastCheckedAt", { $subtract: [now, { $multiply: ["$intervalSeconds", 1000] }] }] } },
+      { $expr: { $lte: ["$lastCheckedAt", { $subtract: [now, { $multiply: [{ $ifNull: ["$intervalSeconds", 300] }, 1000] }] }] } },
     ],
   }).sort({ lastCheckedAt: 1 }).limit(BATCH_SIZE).lean();
 
