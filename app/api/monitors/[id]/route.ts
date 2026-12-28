@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const updateSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   status: z.enum(["Pending", "Paused"]).optional(),
-  intervalSeconds: z.number().int().min(60).max(86400).optional(),
+  intervalSeconds: z.number().int().min(300).max(86400).optional(),
 }).strict().refine((value) => Object.keys(value).length > 0);
 
 function apiDisabled() {
